@@ -11,6 +11,7 @@ public class Database
 
     }
 
+    // Creating Database Stacks off Flashcard
     private static void CreateDatabaseIfNotExist(string connectionString)
     {
         var masterConnectionString = new SqlConnectionStringBuilder(connectionString)
@@ -35,6 +36,7 @@ public class Database
         {
             connection.Open();
 
+            // Controle en aanmaken table 'Stacks', 'Flashcards' en 'studysession'
             string sql = @"
             IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Stacks')
             BEGIN
@@ -53,7 +55,18 @@ public class Database
                     StackId INT NOT NULL,
                     FOREIGN KEY (StackId) REFERENCES Stacks(Id) ON DELETE CASCADE
                     ); 
-                END"; 
+                END
+
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'StudySessions')
+            BEGIN 
+                CREATE TABLE StudySessions (
+                Id INT IDENTITY(1,1) PRIMARY KEY, 
+                Datesession DATETIME NOT NULL, 
+                Score DECIMAL(5,2) NOT NULL, 
+                StackId INT NOT NULL, 
+                FOREIGN KEY (StackId) REFERENCES Stacks(Id) ON DELETE CASCADE     
+                );
+                END";
             
             using (var command = new SqlCommand(sql, connection))
             {
